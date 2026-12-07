@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.google.services)
 }
 
 // FCM: el plugin solo se aplica si pones google-services.json en app/ (Firebase Console). Sin él la app compila y no registra token.
@@ -33,7 +34,7 @@ android {
             manifestPlaceholders["usesCleartext"] = "true"
         }
         release {
-            buildConfigField("String", "API_BASE_URL", "\"https://peritafield.44-206-23-174.sslip.io/api/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://3-220-0-162.sslip.io/api/\"")
             manifestPlaceholders["usesCleartext"] = "false"
             isMinifyEnabled = false
         }

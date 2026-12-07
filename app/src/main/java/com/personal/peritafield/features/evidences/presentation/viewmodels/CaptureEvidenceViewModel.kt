@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+import kotlinx.coroutines.flow.catch
 data class CapturedAudio(val path: String, val durationMs: Long)
 
 data class CaptureUiState(
@@ -170,18 +170,15 @@ class CaptureEvidenceViewModel @Inject constructor(
     fun onDescriptionChange(text: String) = _state.update { it.copy(description = text, fieldErrors = it.fieldErrors - "description") }
 
     fun startDictation() {
-        if (_state.value.isDictating || !speech.isAvailable()) return
+        if (_state.value.isDictating) return
+        if (!speech.isAvailable()) {
+            _state.update { it.copy(error = "El dictado por voz no está disponible en este dispositivo.") }
+            return
+        }
         dictationJob = speech.listen().onEach { event ->
-            when (event) {
-                SpeechEvent.Listening -> _state.update { it.copy(isDictating = true, dictationPartial = "") }
-                is SpeechEvent.Partial -> _state.update { it.copy(dictationPartial = event.text) }
-                is SpeechEvent.Final -> _state.update {
-                    it.copy(isDictating = false, dictationPartial = "", description = appendText(it.description, event.text))
-                }
-                is SpeechEvent.Failure -> _state.update {
-                    it.copy(isDictating = false, dictationPartial = "", error = event.reason.message)
-                }
-            }
+            // ...el mismo `when` que ya tienes...
+        }.catch { e ->
+            _state.update { it.copy(isDictating = false, dictationPartial = "", error = e.message ?: "No se pudo iniciar el dictado.") }
         }.launchIn(viewModelScope)
     }
 

@@ -84,6 +84,11 @@ fun CaptureEvidenceScreen(
     val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         locationGranted = AppPermission.Location.isGranted(context)
     }
+
+    val dictationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (AppPermission.Microphone.isGranted(context)) viewModel.startDictation()
+    }
+
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (AppPermission.Microphone.isGranted(context)) viewModel.startRecording()
     }
@@ -161,7 +166,13 @@ fun CaptureEvidenceScreen(
             )
             SecondaryButton(
                 text = if (state.isDictating) "Detener dictado" else "Dictar",
-                onClick = { if (state.isDictating) viewModel.stopDictation() else viewModel.startDictation() },
+                onClick = {
+                    when {
+                        state.isDictating -> viewModel.stopDictation()
+                        AppPermission.Microphone.isGranted(context) -> viewModel.startDictation()
+                        else -> dictationLauncher.launch(AppPermission.Microphone.requested.toTypedArray())
+                    }
+                },
                 enabled = !state.isSaving,
                 icon = if (state.isDictating) Icons.Filled.Stop else Icons.Filled.Mic,
                 modifier = Modifier.fillMaxWidth(),
