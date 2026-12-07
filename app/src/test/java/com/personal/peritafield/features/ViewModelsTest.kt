@@ -186,26 +186,41 @@ class TeamViewModelTest {
 
 class ContactViewModelTest {
     @get:Rule val main = MainDispatcherRule()
+    private val auth = FakeAuthRepository()
     private val repo = FakeContactRepository()
 
+    private fun vm() = ContactViewModel(
+        sendMessage = SendContactMessageUseCase(repo),
+        observeSession = ObserveSessionUseCase(auth),
+    )
+
     @Test fun `mensaje vacio marca el campo y no envia`() {
-        val vm = ContactViewModel(SendContactMessageUseCase(repo))
+        val vm = vm()
         vm.send()
         assertNotNull(vm.state.value.fieldErrors["message"])
         assertNull(repo.sent)
     }
 
     @Test fun `envio correcto limpia el formulario`() {
-        val vm = ContactViewModel(SendContactMessageUseCase(repo))
+        val vm = vm()
         vm.onSubjectChange("Duda"); vm.onMessageChange("Hola"); vm.send()
-        assertEquals("Duda" to "Hola", repo.sent)
+        assertEquals("Duda", repo.sent?.subject)
+        assertEquals("Hola", repo.sent?.message)
         assertTrue(vm.state.value.sent)
         assertEquals("", vm.state.value.message)
     }
 
+    @Test fun `el envio incluye nombre y correo de la sesion`() {
+        auth.user.value = User("u1", "Ana Pérez", "ana@x.com", UserRole.EXPERT, "Zona Norte")
+        val vm = vm()
+        vm.onMessageChange("Hola"); vm.send()
+        assertEquals("Ana Pérez", repo.sent?.name)
+        assertEquals("ana@x.com", repo.sent?.email)
+    }
+
     @Test fun `si falla conserva lo escrito para reintentar`() {
         repo.result = Result.failure(Exception("Sin conexión"))
-        val vm = ContactViewModel(SendContactMessageUseCase(repo))
+        val vm = vm()
         vm.onMessageChange("Hola"); vm.send()
         assertEquals("Hola", vm.state.value.message)
         assertEquals("Sin conexión", vm.state.value.error)

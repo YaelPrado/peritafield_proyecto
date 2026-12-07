@@ -41,7 +41,19 @@ class FakeTeamRepository : TeamRepository {
 }
 
 class FakeContactRepository : ContactRepository {
-    var sent: Pair<String?, String>? = null
+    /** Lo último que se envió. */
+    data class Sent(val subject: String?, val message: String, val name: String?, val email: String?)
+
+    var sent: Sent? = null
     var result: Result<Unit> = Result.success(Unit)
-    override suspend fun send(subject: String?, message: String): Result<Unit> { sent = subject to message; return result }
+
+    override suspend fun send(
+        subject: String?,
+        message: String,
+        name: String?,
+        email: String?,
+    ): Result<Unit> {
+        sent = Sent(subject, message, name, email)
+        return result
+    }
 }

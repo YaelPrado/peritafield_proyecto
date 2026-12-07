@@ -28,7 +28,7 @@ android {
     buildTypes {
         debug {
             // 10.0.2.2 = la computadora desde el emulador. Cambia el puerto si tu API local usa otro.
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://3-220-0-162.sslip.io/api/\"")
             // HTTP solo en depuración (el AndroidManifest lo lee como ${usesCleartext})
             manifestPlaceholders["usesCleartext"] = "true"
         }
