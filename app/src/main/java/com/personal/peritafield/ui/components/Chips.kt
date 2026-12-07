@@ -51,7 +51,7 @@ fun LabelChip(
     }
 }
 
-/*     P Abierto / Cerrado / En análisis / Concluido */
+/** Abierto / Cerrado / En análisis / Concluido. */
 @Composable
 fun StatusChip(status: CaseStatus, modifier: Modifier = Modifier) {
     val (icon, container, content) = when (status) {

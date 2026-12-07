@@ -12,6 +12,6 @@ class ContactRepositoryImpl @Inject constructor(
     private val api: ContactApi,
     private val apiCaller: ApiCaller,
 ) : ContactRepository {
-    override suspend fun send(subject: String?, message: String): Result<Unit> =
-        apiCaller.call { api.send(ContactRequest(subject, message)) }
+    override suspend fun send(subject: String?, message: String, name: String?, email: String?): Result<Unit> =
+        apiCaller.call { api.send(ContactRequest(subject = subject, message = message, name = name, email = email)) }
 }
