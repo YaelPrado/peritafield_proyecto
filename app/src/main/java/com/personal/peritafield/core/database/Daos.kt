@@ -12,7 +12,7 @@ import androidx.room.Upsert
 import com.personal.peritafield.core.common.SyncState
 import kotlinx.coroutines.flow.Flow
 
-/** Expediente + conteos calculados con subconsultas (no se guardan, para que no se desfasen). */
+/** Expediente + conteos calculados con subconsultas osea (no se guardan, para que no se desfasen). */
 data class CaseRow(
     @Embedded val case: CaseEntity,
     val evidenceCount: Int,
